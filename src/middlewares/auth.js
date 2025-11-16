@@ -1,65 +1,35 @@
 const { verifyToken } = require('../shared/utils/jwt');
-const { sessionHelper } = require('../config/redis');
+const { AppError } = require('./errorHandler');
 const User = require('../modules/auth/models/User');
 
 /**
- * Protect routes - Authentication middleware
+ * Authentication middleware
  */
-const protect = async (req, res, next) => {
+const auth = async (req, res, next) => {
   try {
-    let token;
-
-    // Check for token in header
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      token = req.headers.authorization.split(' ')[1];
+    const authHeader = req.header('Authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new AppError('Access denied. No token provided.', 401);
     }
 
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized. Please login.',
-      });
-    }
-
-    // Verify token
+    const token = authHeader.replace('Bearer ', '');
     const decoded = verifyToken(token);
-
-    // Check if session exists in Redis
-    const storedToken = await sessionHelper.getSession(decoded.id);
-    if (!storedToken || storedToken !== token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Session expired. Please login again.',
-      });
+    
+    const user = await User.findById(decoded.userId).select('-password');
+    if (!user || !user.isActive) {
+      throw new AppError('User not found or inactive', 401);
     }
 
-    // Get user from database
-    const user = await User.findByPk(decoded.id, {
-      attributes: { exclude: ['password'] },
-    });
+    req.user = {
+      userId: user._id,
+      email: user.email,
+      role: user.role,
+      ...decoded
+    };
 
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'User not found.',
-      });
-    }
-
-    if (!user.is_active) {
-      return res.status(403).json({
-        success: false,
-        message: 'Account has been deactivated.',
-      });
-    }
-
-    // Attach user to request
-    req.user = user;
     next();
   } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: error.message || 'Not authorized.',
-    });
+    next(new AppError('Invalid token', 401));
   }
 };
 
@@ -68,57 +38,40 @@ const protect = async (req, res, next) => {
  */
 const authorize = (...roles) => {
   return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized.',
-      });
-    }
-
     if (!roles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: `Role '${req.user.role}' is not authorized to access this route.`,
-      });
+      return next(new AppError('Access denied. Insufficient permissions.', 403));
     }
-
     next();
   };
 };
 
 /**
- * Check if user is verified
+ * Module-specific authorization
  */
-const isVerified = (req, res, next) => {
-  if (!req.user.is_verified) {
-    return res.status(403).json({
-      success: false,
-      message: 'Please verify your account first.',
-    });
-  }
-  next();
-};
+const moduleAuth = (module) => {
+  const moduleRoles = {
+    food: ['user', 'vendor', 'driver', 'admin'],
+    cab: ['user', 'driver', 'admin'],
+    doctor: ['user', 'doctor', 'admin'],
+    lab: ['user', 'lab', 'admin'],
+    medicine: ['user', 'pharmacy', 'admin'],
+    hotel: ['user', 'hotel', 'admin'],
+    homeServices: ['user', 'service_provider', 'admin'],
+    travel: ['user', 'admin'],
+    admin: ['admin']
+  };
 
-/**
- * Check KYC status for specific roles
- */
-const checkKYC = (req, res, next) => {
-  const kycRequiredRoles = ['vendor', 'driver', 'delivery_boy', 'doctor', 'lab', 'pharmacy', 'hotel', 'service_provider'];
-  
-  if (kycRequiredRoles.includes(req.user.role) && req.user.kyc_status !== 'verified') {
-    return res.status(403).json({
-      success: false,
-      message: 'KYC verification required. Please complete your KYC.',
-      kyc_status: req.user.kyc_status,
-    });
-  }
-  
-  next();
+  return (req, res, next) => {
+    const allowedRoles = moduleRoles[module];
+    if (!allowedRoles || !allowedRoles.includes(req.user.role)) {
+      return next(new AppError(`Access denied for ${module} module`, 403));
+    }
+    next();
+  };
 };
 
 module.exports = {
-  protect,
+  auth,
   authorize,
-  isVerified,
-  checkKYC,
+  moduleAuth
 };

@@ -1,25 +1,22 @@
 const swaggerJsdoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
 
 const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'Ekksaath Super App API',
+      title: 'EkSath Super App API',
       version: '1.0.0',
-      description: 'Complete API documentation for Ekksaath Super App - Food, Cab, Doctor, Lab, Medicine, Hotel, Home Services',
+      description: 'Complete API documentation for EkSath Super App - All services in one platform',
       contact: {
         name: 'API Support',
-        email: 'support@ekksaath.com'
+        email: 'support@eksath.com'
       }
     },
     servers: [
       {
-        url: `http://localhost:${process.env.PORT || 5000}`,
+        url: process.env.API_BASE_URL || 'http://localhost:3000',
         description: 'Development server'
-      },
-      {
-        url: 'https://api.ekksaath.com',
-        description: 'Production server'
       }
     ],
     components: {
@@ -27,12 +24,74 @@ const options = {
         bearerAuth: {
           type: 'http',
           scheme: 'bearer',
-          bearerFormat: 'JWT',
-          description: 'Enter JWT token'
+          bearerFormat: 'JWT'
         }
       },
       schemas: {
-        Error: {
+        User: {
+          type: 'object',
+          properties: {
+            _id: {
+              type: 'string',
+              example: '507f1f77bcf86cd799439011'
+            },
+            name: {
+              type: 'string',
+              example: 'John Doe'
+            },
+            email: {
+              type: 'string',
+              example: 'john@example.com'
+            },
+            phone: {
+              type: 'string',
+              example: '9876543210'
+            },
+            role: {
+              type: 'string',
+              enum: ['user', 'vendor', 'driver', 'doctor', 'lab', 'hotel', 'service_provider', 'pharmacy', 'admin'],
+              example: 'user'
+            },
+            isActive: {
+              type: 'boolean',
+              example: true
+            },
+            createdAt: {
+              type: 'string',
+              format: 'date-time'
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'date-time'
+            }
+          }
+        },
+        AuthResponse: {
+          type: 'object',
+          properties: {
+            success: {
+              type: 'boolean',
+              example: true
+            },
+            message: {
+              type: 'string',
+              example: 'Login successful'
+            },
+            data: {
+              type: 'object',
+              properties: {
+                user: {
+                  $ref: '#/components/schemas/User'
+                },
+                token: {
+                  type: 'string',
+                  example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+                }
+              }
+            }
+          }
+        },
+        ErrorResponse: {
           type: 'object',
           properties: {
             success: {
@@ -42,54 +101,40 @@ const options = {
             message: {
               type: 'string',
               example: 'Error message'
-            }
-          }
-        },
-        User: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            phoneNumber: { type: 'string' },
-            email: { type: 'string' },
-            role: { 
-              type: 'string',
-              enum: ['user', 'vendor', 'driver', 'doctor', 'lab', 'pharmacy', 'hotel', 'service_provider', 'admin']
             },
-            profile: {
+            error: {
               type: 'object',
               properties: {
-                firstName: { type: 'string' },
-                lastName: { type: 'string' },
-                avatar: { type: 'string' }
-              }
-            },
-            wallet: {
-              type: 'object',
-              properties: {
-                balance: { type: 'number' },
-                loyaltyPoints: { type: 'number' }
+                code: {
+                  type: 'string',
+                  example: 'VALIDATION_ERROR'
+                },
+                details: {
+                  type: 'array',
+                  items: {
+                    type: 'object'
+                  }
+                }
               }
             }
           }
         }
       }
     },
-    tags: [
-      { name: 'Auth', description: 'Authentication endpoints' },
-      { name: 'Food', description: 'Food delivery module' },
-      { name: 'Cab', description: 'Cab booking module' },
-      { name: 'Doctor', description: 'Doctor appointment module' },
-      { name: 'Lab', description: 'Lab test booking module' },
-      { name: 'Medicine', description: 'Medicine delivery module' },
-      { name: 'Hotel', description: 'Hotel booking module' },
-      { name: 'Home Services', description: 'Home services module' },
-      { name: 'Travel', description: 'Travel booking module' },
-      { name: 'Admin', description: 'Admin panel endpoints' }
-    ]
+    security: [{
+      bearerAuth: []
+    }]
   },
-  apis: ['./src/modules/*/routes.js', './src/modules/*/controllers/*.js']
+  apis: [
+    './src/modules/auth/routes.js',
+    './src/modules/**/routes.js',
+    './src/modules/**/*.js'
+  ]
 };
 
-const swaggerSpec = swaggerJsdoc(options);
+const specs = swaggerJsdoc(options);
 
-module.exports = swaggerSpec;
+module.exports = {
+  swaggerUi,
+  specs
+};
