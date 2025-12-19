@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat:*)",
+      "Bash(where pandoc antiword docx2txt python)",
+      "Bash(docx2txt:*)",
+      "Bash(python:*)",
+      "Bash(py:*)",
+      "Bash(unzip:*)",
+      "Bash(npm init:*)",
+      "Bash(npm install:*)",
+      "Bash(for dir in common food cab doctor lab medicine travel hotel homeService)",
+      "Bash(do mkdir -p \"$dir\"/{models,controllers,routes,services})",
+      "Bash(done)",
+      "Bash(copy .env.example .env)",
+      "Bash(npm start)",
+      "Bash(timeout 5 npm start)",
+      "Bash(npm run db:create:*)",
+      "Bash(timeout 10 npm start)",
+      "Bash(npm run db:migrate:*)",
+      "Bash(mysql:*)",
+      "Bash(node scripts/resetDatabase.js:*)",
+      "Bash(timeout 10 npm run dev:*)",
+      "Bash(node src/server.js:*)",
+      "Bash(timeout 15 npm run dev:*)",
+      "Bash(timeout 3 curl:*)",
+      "Bash(curl:*)"
+    ]
+  }
+}
