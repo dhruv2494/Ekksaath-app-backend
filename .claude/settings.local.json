@@ -35,7 +35,9 @@
       "Bash(node src/seeders/food-test-data.js:*)",
       "Bash(timeout 60 node:*)",
       "Bash(powershell -Command \"\\(Get-Content ''src/docs/swagger/modules/food.js''\\) -replace '' \\\\* /food/'', '' * /api/food/'' | Set-Content ''src/docs/swagger/modules/food.js''\")",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(node -c:*)",
+      "Bash(npm run db:seed:*)"
     ]
   }
 }

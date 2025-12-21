@@ -698,5 +698,29 @@ async function createCustomizations(menuItems) {
   }
 }
 
-// Run the seed function
-seedFoodData();
+// Export for Sequelize CLI
+module.exports = {
+  up: async (queryInterface, Sequelize) => {
+    await seedFoodData();
+  },
+
+  down: async (queryInterface, Sequelize) => {
+    // Remove all seeded data in reverse order
+    const { Restaurant, RestaurantCategory, User, DeliveryPartner } = db;
+
+    await queryInterface.bulkDelete('food_order_items', null, {});
+    await queryInterface.bulkDelete('food_orders', null, {});
+    await queryInterface.bulkDelete('customization_options', null, {});
+    await queryInterface.bulkDelete('menu_item_customizations', null, {});
+    await queryInterface.bulkDelete('menu_items', null, {});
+    await queryInterface.bulkDelete('menu_categories', null, {});
+    await queryInterface.bulkDelete('restaurant_offers', null, {});
+    await queryInterface.bulkDelete('delivery_zones', null, {});
+    await queryInterface.bulkDelete('restaurant_timings', null, {});
+    await queryInterface.bulkDelete('restaurant_category_mapping', null, {});
+    await queryInterface.bulkDelete('restaurants', null, {});
+    await queryInterface.bulkDelete('restaurant_categories', null, {});
+    await queryInterface.bulkDelete('delivery_partners', null, {});
+    await queryInterface.bulkDelete('users', null, {});
+  }
+};
