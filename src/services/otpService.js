@@ -44,6 +44,7 @@ class OTPService {
         otp_id: otpRecord.otp_id,
         phone: otpRecord.phone,
         expires_at: otpRecord.expires_at,
+        otp_code: otp_code,
         // Don't send OTP code in response for security
         message: 'OTP sent successfully'
       };
