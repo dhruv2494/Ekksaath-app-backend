@@ -24,7 +24,18 @@
       "Bash(node src/server.js:*)",
       "Bash(timeout 15 npm run dev:*)",
       "Bash(timeout 3 curl:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(npx sequelize-cli:*)",
+      "Bash(findstr:*)",
+      "Bash(dir:*)",
+      "Bash(xcopy:*)",
+      "Bash(copy \"src\\\\migrations\\\\20251220*.js\" \"migrations\\\\\")",
+      "Bash(node verify-database.js:*)",
+      "Bash(timeout 15 npm start:*)",
+      "Bash(node src/seeders/food-test-data.js:*)",
+      "Bash(timeout 60 node:*)",
+      "Bash(powershell -Command \"\\(Get-Content ''src/docs/swagger/modules/food.js''\\) -replace '' \\\\* /food/'', '' * /api/food/'' | Set-Content ''src/docs/swagger/modules/food.js''\")",
+      "Bash(grep:*)"
     ]
   }
 }

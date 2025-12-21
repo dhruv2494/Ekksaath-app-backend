@@ -25,9 +25,20 @@ const startServer = async () => {
       console.log('');
     });
 
+    // Initialize Socket.io for real-time features
+    const SocketService = require('./services/SocketService');
+    SocketService.initialize(server);
+    console.log('✓ Socket.io initialized for real-time tracking');
+
     // Graceful shutdown
     const gracefulShutdown = async (signal) => {
       console.log(`\n${signal} received. Starting graceful shutdown...`);
+
+      // Close Socket.io connections
+      if (SocketService.getIO()) {
+        SocketService.getIO().close();
+        console.log('✓ Socket.io connections closed');
+      }
 
       server.close(async () => {
         console.log('✓ HTTP server closed');

@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 
+// Import Food Module routes
+const foodModuleRoutes = require('../modules/food/routes');
+
 /**
  * Food Module Routes
  * Restaurant food delivery service
@@ -8,30 +11,27 @@ const router = express.Router();
 
 // Health check
 router.get('/health', (req, res) => {
-  res.json({ module: 'food', status: 'OK' });
+  res.json({
+    module: 'food',
+    status: 'OK',
+    message: 'Food Module APIs are operational',
+    endpoints: {
+      restaurants: 'GET /api/food/restaurants/nearby',
+      categories: 'GET /api/food/categories',
+      menu: 'GET /api/food/restaurants/:id/menu'
+    }
+  });
 });
 
-// TODO: Add route implementations
-// - GET /restaurants - List restaurants nearby
-// - GET /restaurants/:id - Get restaurant details
-// - GET /restaurants/:id/menu - Get restaurant menu
-// - POST /orders - Create food order
-// - GET /orders/:id - Get order details
-// - PUT /orders/:id/cancel - Cancel order
-// - GET /orders - Get user's order history
-// - POST /orders/:id/rate - Rate order
-// - GET /orders/:id/track - Track order in real-time
+// Mount Food Module routes
+router.use('/', foodModuleRoutes);
 
-// Restaurant vendor routes
-// - POST /restaurants/register
-// - POST /restaurants/login
-// - GET /restaurants/dashboard
-// - PUT /restaurants/menu
-
-// Delivery partner routes
-// - POST /delivery/register
-// - POST /delivery/login
-// - GET /delivery/available-orders
-// - PUT /delivery/accept-order/:id
+// TODO: Future implementations
+// - Cart APIs (Phase 2)
+// - Order APIs (Phase 2)
+// - Coupon APIs (Phase 2)
+// - Review APIs (Phase 2)
+// - Restaurant vendor routes (Phase 5)
+// - Delivery partner routes (Phase 5)
 
 module.exports = router;
